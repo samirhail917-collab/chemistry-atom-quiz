@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atom Quiz | SciNexa</title>
+<meta name="description" content="Free atom quiz for students: protons, neutrons, electrons, molecules and ions with clear explanations.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#0b1020;color:#eef2ff;line-height:1.55}
+header,main,footer{max-width:860px;margin:auto;padding:24px 18px}h1{font-size:clamp(2rem,6vw,3.4rem);margin:.2em 0}.sub{color:#c7d2fe;font-size:1.1rem}
+a{color:#93c5fd}.links{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.links a{background:#1e293b;border:1px solid #334155;border-radius:999px;padding:8px 14px;text-decoration:none}
+.card{background:#111827;border:1px solid #334155;border-radius:18px;padding:22px;box-shadow:0 16px 40px #0008}.meta{display:flex;justify-content:space-between;color:#c7d2fe;font-weight:700}
+.bar{height:10px;background:#1e293b;border-radius:99px;overflow:hidden;margin:12px 0 20px}.bar i{display:block;height:100%;background:#38bdf8;width:0;transition:.3s}
+.opt{display:block;width:100%;text-align:left;margin:10px 0;padding:14px 16px;border-radius:12px;border:1px solid #475569;background:#0f172a;color:#eef2ff;font-size:1rem;cursor:pointer}.opt:hover{border-color:#38bdf8}.opt.right{background:#14532d;border-color:#22c55e}.opt.wrong{background:#7f1d1d;border-color:#ef4444}.opt:disabled{cursor:default;opacity:.95}
+#feedback{min-height:3em;background:#0f172a;border-left:4px solid #38bdf8;padding:12px 14px;border-radius:8px;margin:16px 0}
+button.action{background:#0284c7;color:white;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;font-weight:700;cursor:pointer}button.action:disabled{opacity:.45;cursor:default}
+.remember{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}.remember div{background:#111827;border:1px solid #334155;border-radius:14px;padding:14px}footer{color:#a5b4fc}
+</style>
+</head>
+<body>
+<header>
+<p>⚛️ SciNexa Chemistry</p>
+<h1>Atom Quiz</h1>
+<p class="sub">Watch the atom video, then solve these problems. Every answer comes with a short explanation, so you learn from each question.</p>
+<nav class="links"><a href="https://youtu.be/fsvYPwKcyFA">▶ Watch: What Is an Atom?</a><a href="https://samirhail917-collab.github.io/chemistry-atom-helper/">🧮 Atom Helper</a><a href="https://samirhail917-collab.github.io/chemistry-periodic-table/">🧪 Periodic Table</a></nav>
+</header>
+<main>
+<section class="card" aria-live="polite">
+<div class="meta"><span id="count"></span><span id="score"></span></div>
+<div class="bar"><i id="fill"></i></div>
+<h2 id="question"></h2>
+<div id="options"></div>
+<p id="feedback">Choose an answer to begin.</p>
+<button class="action" id="next" disabled>Next question</button>
+<button class="action" id="restart" hidden>Play again</button>
+</section>
+<section class="remember">
+<div><strong>Proton</strong><br>Positive charge (+1). Found in the nucleus. Its number identifies the element.</div>
+<div><strong>Neutron</strong><br>No charge (0). Found in the nucleus. Neutrons = mass number − atomic number.</div>
+<div><strong>Electron</strong><br>Negative charge (−1). Moves around the nucleus in shells.</div>
+<div><strong>Molecule</strong><br>Two or more atoms joined together, such as H₂O or CO₂.</div>
+</section>
+</main>
+<footer>Free and offline-friendly after loading. Made for students learning chemistry.</footer>
+<script>
+const Q=[
+["What are atoms often called?",["The building blocks of matter","Tiny planets","Only gases","Pieces of light"],0,"Everything around us is made of atoms, so they are called the building blocks of matter."],
+["Which particles are found in the nucleus?",["Electrons only","Protons and neutrons","Protons and electrons","Neutrons and electrons"],1,"The nucleus at the centre contains protons and neutrons. Electrons move around it."],
+["What is the charge of a proton?",["Negative (−1)","No charge (0)","Positive (+1)","It changes every second"],2,"A proton has a positive charge of +1."],
+["What is the charge of an electron?",["Positive (+1)","Negative (−1)","No charge (0)","Positive (+2)"],1,"An electron has a negative charge of −1."],
+["A neutral atom has 8 protons. How many electrons does it have?",["4","8","16","0"],1,"In a neutral atom, the number of electrons equals the number of protons: 8."],
+["The atomic number of an element tells you the number of…",["Neutrons","Shells","Protons","Molecules"],2,"Atomic number = number of protons. It identifies the element."],
+["An atom has atomic number 6 and mass number 12. How many neutrons?",["6","12","18","2"],0,"Neutrons = mass number − atomic number = 12 − 6 = 6. This is carbon-12."],
+["An atom has 11 protons and 12 neutrons. What is its mass number?",["11","12","23","1"],2,"Mass number = protons + neutrons = 11 + 12 = 23."],
+["What is a molecule?",["One electron","Two or more atoms joined together","The centre of an atom","A type of charge"],1,"A molecule forms when two or more atoms are joined together."],
+["How many atoms are in one molecule of water, H₂O?",["2","3","4","1"],1,"H₂O has 2 hydrogen atoms and 1 oxygen atom: 3 atoms in total."],
+["How many oxygen atoms are in CO₂?",["1","2","3","0"],1,"The small 2 after O means there are 2 oxygen atoms. Carbon has no small number, so there is 1 carbon atom."],
+["An atom loses one electron. What does it become?",["A negative ion","A positive ion","A neutron","A molecule"],1,"Losing a negative electron leaves more protons than electrons, so it becomes a positive ion."]
+];
+let i=0,score=0,answered=false;
+const $=id=>document.getElementById(id);
+function render(){
+ answered=false;$("next").disabled=true;$("restart").hidden=true;
+ $("count").textContent="Question "+(i+1)+" of "+Q.length;
+ $("score").textContent="Score: "+score;
+ $("fill").style.width=(i/Q.length*100)+"%";
+ $("question").textContent=Q[i][0];$("feedback").textContent="Choose an answer.";
+ const box=$("options");box.innerHTML="";
+ Q[i][1].forEach((text,n)=>{const b=document.createElement("button");b.className="opt";b.textContent=String.fromCharCode(65+n)+". "+text;b.onclick=()=>choose(b,n);box.appendChild(b);});
+}
+function choose(btn,n){
+ if(answered)return;answered=true;
+ const correct=Q[i][2];
+ [...$("options").children].forEach((b,k)=>{b.disabled=true;if(k===correct)b.classList.add("right");});
+ if(n===correct){score++;$("feedback").textContent="✅ Correct! "+Q[i][3];}
+ else{btn.classList.add("wrong");$("feedback").textContent="💡 Not quite. "+Q[i][3];}
+ $("score").textContent="Score: "+score;$("next").disabled=false;
+ $("next").textContent=i===Q.length-1?"See my result":"Next question";
+}
+$("next").onclick=()=>{
+ if(i<Q.length-1){i++;render();return;}
+ $("count").textContent="Finished";$("fill").style.width="100%";
+ $("question").textContent="You scored "+score+" out of "+Q.length;
+ $("options").innerHTML="";
+ $("feedback").textContent=score===Q.length?"🌟 Perfect! You understand atoms. Try the Atom Helper for harder problems.":score>=8?"🎉 Great work! Read the explanations and try once more for a perfect score.":"🌱 Good start! Watch the video again, use the Atom Helper, then replay the quiz.";
+ $("next").hidden=true;$("restart").hidden=false;
+};
+$("restart").onclick=()=>{i=0;score=0;$("next").hidden=false;render();};
+render();
+</script>
+</body>
+</html>
